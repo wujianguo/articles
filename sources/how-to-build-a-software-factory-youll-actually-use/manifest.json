@@ -1,0 +1,70 @@
+{
+  "sourceUrl": "https://x.com/i/article/2125313266192887808",
+  "author": "Ben Holmes",
+  "imported": {
+    "original": "archive/How-to-build-a-software-factory-youll-actually-use.md",
+    "translation": "archive/How-to-build-a-software-factory-youll-actually-use.zh-CN.md",
+    "files": {
+      "archive/How-to-build-a-software-factory-youll-actually-use.md": "6552c4e67e6b72daf3a746673c9ed3b1335876e310f98ba5f4ba481f27aee9ad",
+      "archive/SOURCE.md": "00a924a591150d78621978c85e32e4aec3a303c6a331cd05dbe85a3eeab684ca",
+      "archive/How-to-build-a-software-factory-youll-actually-use.zh-CN.md": "4bb9d57d57ae1125ef2f83b040f1d0401e8ac669b66061eb8cb0c55754a9193d"
+    }
+  },
+  "media": [
+    {
+      "original": "images/cover.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/6fa112332c737913.jpg",
+      "status": "downloaded",
+      "sha256": "6fa112332c737913906812e87ebaaa674651af922648aa7d498eaa23d03172fa"
+    },
+    {
+      "original": "images/figure-01.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/59335fd823195cdf.jpg",
+      "status": "downloaded",
+      "sha256": "59335fd823195cdf9c83a4d693ddbfac9b6ba0d0d4a99c0d8278cb238c3151da"
+    },
+    {
+      "original": "images/figure-02.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/14e43c9679a4768f.jpg",
+      "status": "downloaded",
+      "sha256": "14e43c9679a4768f634c87407e3e8ecc8a702b5d4ec8a5ada551d4f672d782dd"
+    },
+    {
+      "original": "images/figure-03.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/82a1be2d7c663319.jpg",
+      "status": "downloaded",
+      "sha256": "82a1be2d7c663319492e2152722342ad553a6c5dcd5c4237c6b0a145d386a989"
+    },
+    {
+      "original": "images/figure-04.png",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/8667f7aab94fe420.png",
+      "status": "downloaded",
+      "sha256": "8667f7aab94fe420009ee5aeb4f0bdfcbf78b92e90288b2167a8a1484f160714"
+    },
+    {
+      "original": "images/figure-05.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/f3a404a0c4a01e84.jpg",
+      "status": "downloaded",
+      "sha256": "f3a404a0c4a01e84a2cd2f2df72c3ba3863677771dacec9d9f910646dd4db45b"
+    },
+    {
+      "original": "images/figure-06.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/15a6ef3a69161183.jpg",
+      "status": "downloaded",
+      "sha256": "15a6ef3a6916118301b50df4702474ee4a8f31b4444624cd1729d2fa26f77a54"
+    },
+    {
+      "original": "images/video-preview.jpg",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/3835eecd02ab092a.jpg",
+      "status": "downloaded",
+      "sha256": "3835eecd02ab092a44a0ec01aa46f215490070bdff3e5b94e320ca758a100e3d"
+    },
+    {
+      "original": "media/slide-out-menu.mp4",
+      "local": "/articles/media/how-to-build-a-software-factory-youll-actually-use/0f8cd4f56a184601.mp4",
+      "status": "downloaded",
+      "sha256": "0f8cd4f56a18460199e125894a573b779f9f71db59e78ed806f5de08b80804d6"
+    }
+  ],
+  "note": "Copied existing English, Chinese and original media without translation or network fetching. archive/ Markdown files and SOURCE.md are byte-identical to the local archive. Published text only removes metadata frontmatter and maps local media references to shared project-site URLs. Original relative media paths are mapped above; media pixels/audio/video are unchanged."
+}

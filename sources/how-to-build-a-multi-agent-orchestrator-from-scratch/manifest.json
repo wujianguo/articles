@@ -1,0 +1,58 @@
+{
+  "sourceUrl": "https://x.com/i/article/2126531226655936512",
+  "author": "Erwin",
+  "imported": {
+    "original": "archive/How-to-Build-a-Multi-Agent-Orchestrator-from-Scratch.md",
+    "translation": "archive/How-to-Build-a-Multi-Agent-Orchestrator-from-Scratch.zh-CN.md",
+    "files": {
+      "archive/How-to-Build-a-Multi-Agent-Orchestrator-from-Scratch.md": "e64066dac62fdbf14b08fd6acd2d159b9877f334e566065632186ad29731eb1f",
+      "archive/SOURCE.md": "59d0c97e6a7c96daa19f5688c0d34fa6b52e5a47e4aa222168a5a630f2fbca41",
+      "archive/How-to-Build-a-Multi-Agent-Orchestrator-from-Scratch.zh-CN.md": "ec61acf5880265408fb07ad00280f87dc9f4dd21db61216848aa6e0c78b6e68b"
+    }
+  },
+  "media": [
+    {
+      "original": "images/01-harness-vs-orchestration.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/5897d70cee46470a.jpg",
+      "status": "downloaded",
+      "sha256": "5897d70cee46470a80fcf5660085cbf9582545642d315765840570df506c7f14"
+    },
+    {
+      "original": "images/02-mcp-vs-cli-skill.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/4badf315fbc4d32b.jpg",
+      "status": "downloaded",
+      "sha256": "4badf315fbc4d32b775e15c942be6c2260a5f32808f7b523ddd6b41baaffb55a"
+    },
+    {
+      "original": "images/03-rpc.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/949ca4fe23554fa9.jpg",
+      "status": "downloaded",
+      "sha256": "949ca4fe23554fa924e4e19036af548858365140ad500233077c4d491091cd84"
+    },
+    {
+      "original": "images/04-mailbox.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/6f7cd0f86a6978d6.jpg",
+      "status": "downloaded",
+      "sha256": "6f7cd0f86a6978d6c5ad1fa71c15b8e37534a7b1caecbb4dc517481c2a9111e8"
+    },
+    {
+      "original": "images/05-outbox.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/68ad9bbd01e4abbe.jpg",
+      "status": "downloaded",
+      "sha256": "68ad9bbd01e4abbe8d24f5f30310618f420c753dcfac215f5405b9392bba391b"
+    },
+    {
+      "original": "images/06-context-handoff.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/48008b041862bfef.jpg",
+      "status": "downloaded",
+      "sha256": "48008b041862bfef88d1992fb1ffd78e4a59d656abb2bdb15eb5aaff18b4b7d3"
+    },
+    {
+      "original": "images/cover.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch/b21af272ae67c54f.jpg",
+      "status": "downloaded",
+      "sha256": "b21af272ae67c54ff3f578f2093eb38d8711e29416028d9a63f075eed8d22891"
+    }
+  ],
+  "note": "Copied existing English, Chinese and original media without translation or network fetching. archive/ Markdown files and SOURCE.md are byte-identical to the local archive. Published text only removes metadata frontmatter and maps local media references to shared project-site URLs. Original relative media paths are mapped above; media pixels/audio/video are unchanged."
+}
