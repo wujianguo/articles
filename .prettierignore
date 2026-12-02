@@ -4,5 +4,6 @@ node_modules
 package-lock.json
 sources
 inputs
+translation-diagnostics
 
 .agents/skills/baoyu-translate

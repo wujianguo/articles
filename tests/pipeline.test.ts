@@ -244,4 +244,65 @@ test('file-to-article pipeline with mocked model preserves media and original; r
     urlManifest.media.filter((item) => item.status === 'external-embed').length,
     1,
   );
+
+  process.env['ARTICLE_SOURCE'] = 'inputs/example.md';
+  process.env['ARTICLE_SLUG'] = 'protected-failure';
+  await assert.rejects(
+    run(async (invocation) => {
+      await execute(invocation);
+      const filename = path.join(
+        invocation.cwd,
+        'article-zh-CN/translation.md',
+      );
+      const translated = await readFile(filename, 'utf8');
+      await writeFile(
+        filename,
+        translated.replace(
+          'console.log("English");',
+          'console.log("changed");',
+        ),
+      );
+    }),
+    /missing code/,
+  );
+  const diagnosticOriginal = await readFile(
+    'translation-diagnostics/original.md',
+    'utf8',
+  );
+  const diagnosticTranslation = await readFile(
+    'translation-diagnostics/translation.md',
+    'utf8',
+  );
+  const diagnosticDiff = await readFile(
+    'translation-diagnostics/protected-diff.json',
+    'utf8',
+  );
+  assert.match(diagnosticOriginal, /console.log\("English"\)/);
+  assert.match(diagnosticTranslation, /console.log\("changed"\)/);
+  assert.match(diagnosticDiff, /"change": "missing"/);
+  assert.match(diagnosticDiff, /"change": "added"/);
+  assert.doesNotMatch(
+    diagnosticOriginal + diagnosticTranslation + diagnosticDiff,
+    /fixture-only-not-a-credential|provider\.invalid/,
+  );
+  await assert.rejects(readFile('src/content/articles/protected-failure.json'));
+  await assert.rejects(readFile('sources/protected-failure/translation.md'));
+
+  process.env['ARTICLE_SLUG'] = 'after-failure';
+  await run(execute);
+  await assert.rejects(readFile('translation-diagnostics/protected-diff.json'));
+
+  process.env['ARTICLE_SLUG'] = 'private-failure';
+  await assert.rejects(
+    run(async (invocation) => {
+      await execute(invocation);
+      await writeFile(
+        path.join(invocation.cwd, 'article-zh-CN/translation.md'),
+        '`fixture-only-not-a-credential`',
+      );
+    }),
+    /private provider/,
+  );
+  await assert.rejects(readFile('translation-diagnostics/translation.md'));
+  await assert.rejects(readFile('src/content/articles/private-failure.json'));
 });

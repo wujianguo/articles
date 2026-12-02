@@ -26,3 +26,4 @@ pnpm-debug.log*
 # Private Codex runtime artifacts
 codex-prompt*.md
 codex-run*.jsonl
+translation-diagnostics/

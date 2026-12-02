@@ -78,6 +78,12 @@ test('workflow installs Codex and fails before checkout, source fetching or PR c
   assert.match(workflow, /npm run translate:codex/);
   assert.match(workflow, /vars.TRANSLATION_MODEL \|\| 'gpt-6-sol'/);
   assert.match(workflow, /secrets.CODEX_PROVIDER_BASE_URL/);
+  assert.match(
+    workflow,
+    /if: failure\(\) && hashFiles\('translation-diagnostics\/protected-diff.json'\)/,
+  );
+  assert.match(workflow, /uses: actions\/upload-artifact@v7/);
+  assert.match(workflow, /retention-days: 7/);
   assert.doesNotMatch(workflow, /OPENAI_API_KEY|gpt-4\.1-mini|auto-merge/);
   const cli = await readFile('scripts/cli.ts', 'utf8');
   const runner = await readFile('scripts/translate.ts', 'utf8');
@@ -147,6 +153,9 @@ test('Codex runner loads real skill, uses private runtime config, validates arti
       'fixture-private-key',
     );
     assert.match(invocation.prompt, /Use \$baoyu-translate/);
+    assert.match(invocation.prompt, /protected-content.json/);
+    assert.match(invocation.prompt, /occurrence count/);
+    await access(path.join(workspace, 'protected-content.json'));
     const home = invocation.env['CODEX_HOME'];
     assert.ok(home);
     const config = await readFile(path.join(home, 'config.toml'), 'utf8');
@@ -180,6 +189,10 @@ test('Codex runner loads real skill, uses private runtime config, validates arti
   assert.equal(result.translation, '# 中文');
   assert.equal(result.chunks.length, 1);
   await assert.rejects(access(workspace));
+  await assert.rejects(
+    translateWithCodex('fixture-private-key', 'English', produce),
+    /input contains private/,
+  );
   await assert.rejects(
     translateWithCodex('# English', 'English', async (invocation) => {
       await produce(invocation);

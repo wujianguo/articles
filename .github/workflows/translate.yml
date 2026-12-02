@@ -63,6 +63,17 @@ jobs:
           ARTICLE_SOURCE: ${{ inputs.source }}
           ARTICLE_SLUG: ${{ inputs.slug }}
           ARTICLE_ORIGINAL_URL: ${{ inputs.original_url }}
+      - name: Upload protected-content failure evidence
+        if: failure() && hashFiles('translation-diagnostics/protected-diff.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: protected-content-diff-${{ github.run_id }}
+          path: |
+            translation-diagnostics/original.md
+            translation-diagnostics/translation.md
+            translation-diagnostics/protected-diff.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Format generated article metadata
         run: npx prettier --write 'src/content/articles/*.json'
       - name: Validate proposed article in Actions

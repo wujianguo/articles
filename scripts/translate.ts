@@ -1,14 +1,17 @@
 import { createHash } from 'node:crypto';
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { InputError } from './errors';
 import { loadSource, archiveMedia } from './source';
-import { assertProtectedContent } from './markdown';
+import { assertProtectedContent, ProtectedContentError } from './markdown';
+import { redactPrivateValues } from './privacy';
 import { providerConfig, translateWithCodex } from './codex';
 import type { CodexExecutor } from './codex';
 
 export async function run(execute?: CodexExecutor): Promise<void> {
   providerConfig();
+  const diagnostics = 'translation-diagnostics';
+  await rm(diagnostics, { recursive: true, force: true });
   const input = process.env['ARTICLE_SOURCE']?.trim();
   if (!input)
     throw new InputError(
@@ -43,7 +46,32 @@ export async function run(execute?: CodexExecutor): Promise<void> {
   const { original, media } = await archiveMedia(source, slug);
   const result = await translateWithCodex(original, source.title, execute);
   const { translation } = result;
-  assertProtectedContent(original, translation);
+  try {
+    assertProtectedContent(original, translation);
+  } catch (error: unknown) {
+    if (error instanceof ProtectedContentError) {
+      // Only article data and structured differences; never archive the Codex workspace or logs.
+      await mkdir(diagnostics, { recursive: true });
+      await writeFile(
+        path.join(diagnostics, 'original.md'),
+        redactPrivateValues(original),
+      );
+      await writeFile(
+        path.join(diagnostics, 'translation.md'),
+        redactPrivateValues(translation),
+      );
+      await writeFile(
+        path.join(diagnostics, 'protected-diff.json'),
+        JSON.stringify(
+          error.differences,
+          (_key: string, value: unknown) =>
+            typeof value === 'string' ? redactPrivateValues(value) : value,
+          2,
+        ) + '\n',
+      );
+    }
+    throw error;
+  }
   const folder = path.join('sources', slug);
   await mkdir(folder, { recursive: true });
   const record = {
