@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Private Codex runtime artifacts
+codex-prompt*.md
+codex-run*.jsonl

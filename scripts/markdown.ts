@@ -12,6 +12,49 @@ export const markdown = unified()
   .use(remarkGfm)
   .use(remarkFrontmatter)
   .use(remarkStringify);
+
+export function assertProtectedContent(
+  original: string,
+  translation: string,
+): void {
+  const protectedValues = (source: string): string[] => {
+    const values: string[] = [];
+    visit(markdown.parse(source), (node) => {
+      switch (node.type) {
+        case 'code':
+          values.push(
+            JSON.stringify([node.type, node.lang, node.meta, node.value]),
+          );
+          break;
+        case 'inlineCode':
+        case 'html':
+          values.push(JSON.stringify([node.type, node.value]));
+          break;
+        case 'image':
+          values.push(
+            JSON.stringify([node.type, node.url, node.alt, node.title]),
+          );
+          break;
+        case 'link':
+        case 'definition':
+          values.push(JSON.stringify([node.type, node.url]));
+          break;
+        case 'imageReference':
+        case 'linkReference':
+          values.push(JSON.stringify([node.type, node.identifier]));
+          break;
+      }
+    });
+    return values;
+  };
+  if (
+    JSON.stringify(protectedValues(original)) !==
+    JSON.stringify(protectedValues(translation))
+  )
+    throw new InputError(
+      'Codex changed protected code, URLs or media references; refusing to publish.',
+    );
+}
 export interface Segment {
   id: number;
   text: string;

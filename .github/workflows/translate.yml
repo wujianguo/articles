@@ -26,14 +26,18 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Check required translation secret
+      - name: Check required Codex provider configuration before fetching
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
         run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
-            echo '::error::Missing GitHub Actions secret: OPENAI_API_KEY. Configure it in Settings > Secrets and variables > Actions.'
-            exit 1
-          fi
+          node --input-type=module <<'NODE'
+          const missing = ['CODEX_PROVIDER_API_KEY', 'CODEX_PROVIDER_BASE_URL'].filter(name => !process.env[name]?.trim());
+          if (missing.length) {
+            console.error(`::error::Missing GitHub Actions configuration: ${missing.join(', ')}. Configure these names in Settings > Secrets and variables > Actions.`);
+            process.exit(1);
+          }
+          NODE
       - uses: actions/checkout@v7
         with:
           ref: main
@@ -43,11 +47,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Extract, archive and translate
-        run: npm run translate
+      - name: Install official Codex CLI and skill runtime
+        run: |
+          npm install --global @openai/codex bun
+          npm ci --prefix .agents/skills/baoyu-translate/scripts
+          codex --version
+      - name: Extract, archive and execute baoyu-translate through codex exec
+        # The TypeScript runner invokes codex exec in an isolated temporary workspace.
+        # It generates CODEX_HOME/config.toml at runtime and never logs provider values.
+        run: npm run translate:codex
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-4.1-mini' }}
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-sol' }}
           ARTICLE_SOURCE: ${{ inputs.source }}
           ARTICLE_SLUG: ${{ inputs.slug }}
           ARTICLE_ORIGINAL_URL: ${{ inputs.original_url }}

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  cp,
   mkdtemp,
   mkdir,
   writeFile,
@@ -19,7 +20,8 @@ import {
 } from '../scripts/markdown';
 import { publicAddress } from '../scripts/network';
 import { htmlToMarkdown, inputFile } from '../scripts/source';
-import { requiredKey } from '../scripts/model';
+import { providerConfig } from '../scripts/codex';
+import type { CodexExecutor } from '../scripts/codex';
 import { run } from '../scripts/translate';
 import { renderMarkdown } from '../src/lib/markdown';
 import { visit } from 'unist-util-visit';
@@ -101,8 +103,10 @@ test('file-to-article pipeline with mocked model preserves media and original; r
   });
   process.chdir(folder);
   await mkdir('inputs');
-  await mkdir('translation');
-  await writeFile('translation/glossary-en-zh.md', '| AI Agent | AI 智能体 |');
+  await cp(path.join(previous, '.agents'), '.agents', { recursive: true });
+  await cp(path.join(previous, '.baoyu-skills'), '.baoyu-skills', {
+    recursive: true,
+  });
   const original =
     '# Example\n\nHello **reader**.\n\n![English label](image.png)\n\n```js\nconsole.log("English");\n```\n\n<video src="clip.mp4" controls></video>\n';
   await writeFile('inputs/example.md', original);
@@ -113,71 +117,77 @@ test('file-to-article pipeline with mocked model preserves media and original; r
   await writeFile('outside.md', 'Not an article input');
   await symlink(path.join(folder, 'outside.md'), 'inputs/escape.md');
   await assert.rejects(inputFile('inputs/escape.md'), /inside inputs/);
-  delete process.env['OPENAI_API_KEY'];
-  assert.throws(requiredKey, /Missing GitHub Actions secret: OPENAI_API_KEY/);
-  process.env['OPENAI_API_KEY'] = 'fixture-only-not-a-credential';
+  delete process.env['CODEX_PROVIDER_API_KEY'];
+  delete process.env['CODEX_PROVIDER_BASE_URL'];
+  assert.throws(
+    providerConfig,
+    /CODEX_PROVIDER_API_KEY, CODEX_PROVIDER_BASE_URL/,
+  );
+  await assert.rejects(
+    run(),
+    /CODEX_PROVIDER_API_KEY, CODEX_PROVIDER_BASE_URL/,
+  );
+  process.env['CODEX_PROVIDER_API_KEY'] = 'fixture-only-not-a-credential';
+  process.env['CODEX_PROVIDER_BASE_URL'] = 'https://provider.invalid/v1';
   process.env['ARTICLE_SOURCE'] = 'inputs/example.md';
   process.env['ARTICLE_SLUG'] = 'example';
   process.env['ARTICLE_ORIGINAL_URL'] = 'https://example.com/original';
-  const request = z.object({
-    messages: z.array(z.object({ content: z.string() })),
-  });
-  const segmentRequest = z.object({
-    segments: z.array(z.object({ id: z.number(), text: z.string() })),
-  });
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async (url: unknown, options: RequestInit) => {
-      const address = String(url);
-      if (address.startsWith('https://8.8.8.8/')) {
-        if (address.endsWith('/image.png'))
-          return new Response(picture, {
-            headers: { 'content-type': 'image/png' },
-          });
-        if (address.endsWith('/clip.mp4'))
-          return new Response(video, {
-            headers: { 'content-type': 'video/mp4' },
-          });
-        return new Response(
-          '<article><h1>URL fixture</h1><p>A fictional URL article.</p><img src="image.png" alt="English"><video controls><source src="clip.mp4"></video><iframe src="https://example.com/player"></iframe></article>',
-          { headers: { 'content-type': 'text/html' } },
-        );
-      }
-      assert.equal(typeof options.body, 'string');
-      if (typeof options.body !== 'string')
-        throw new Error('Expected JSON request');
-      const body = request.parse(JSON.parse(options.body));
-      const message = body.messages[1];
-      assert.ok(message);
-      const input: unknown = JSON.parse(message.content);
-      const batch = segmentRequest.safeParse(input);
-      const result = batch.success
-        ? {
-            translations: batch.data.segments.map(({ id }) => ({
-              id,
-              text: '中文示例',
-            })),
-          }
-        : {
-            title: '示例',
-            analysis: 'A fictional test article.',
-            glossary: [],
-          };
+  const execute: CodexExecutor = async ({ cwd, args, prompt }) => {
+    assert.ok(args.includes('exec'));
+    assert.ok(prompt.includes('$baoyu-translate'));
+    assert.ok(
+      (
+        await readFile(
+          path.join(cwd, '.agents/skills/baoyu-translate/SKILL.md'),
+          'utf8',
+        )
+      ).includes('version: 1.117.3'),
+    );
+    const english = await readFile(path.join(cwd, 'article.md'), 'utf8');
+    const parts = segments(english);
+    await mkdir(path.join(cwd, 'article-zh-CN'));
+    await writeFile(
+      path.join(cwd, 'article-zh-CN/translation.md'),
+      applyTranslations(
+        english,
+        parts,
+        parts.map(() => '中文示例'),
+      ),
+    );
+    await writeFile(
+      path.join(cwd, 'article-zh-CN/01-analysis.md'),
+      'Fixture analysis',
+    );
+    await writeFile(
+      path.join(cwd, 'article-zh-CN/02-prompt.md'),
+      'Fixture prompt',
+    );
+    await writeFile(
+      path.join(cwd, 'article-zh-CN/metadata.json'),
+      JSON.stringify({ title: '示例' }),
+    );
+  };
+  t.mock.method(globalThis, 'fetch', async (url: unknown) => {
+    const address = String(url);
+    if (address.startsWith('https://8.8.8.8/')) {
+      if (address.endsWith('/image.png'))
+        return new Response(picture, {
+          headers: { 'content-type': 'image/png' },
+        });
+      if (address.endsWith('/clip.mp4'))
+        return new Response(video, {
+          headers: { 'content-type': 'video/mp4' },
+        });
       return new Response(
-        JSON.stringify({
-          choices: [
-            {
-              finish_reason: 'stop',
-              message: { content: JSON.stringify(result) },
-            },
-          ],
-        }),
-        { status: 200 },
+        '<article><h1>URL fixture</h1><p>A fictional URL article.</p><img src="image.png" alt="English"><video controls><source src="clip.mp4"></video><iframe src="https://example.com/player"></iframe></article>',
+        { headers: { 'content-type': 'text/html' } },
       );
-    },
-  );
-  await run();
+    }
+    throw new Error(
+      'Unexpected network request; models must run through Codex',
+    );
+  });
+  await run(execute);
   assert.equal(await readFile('sources/example/source.md', 'utf8'), original);
   const article = z
     .object({
@@ -210,11 +220,11 @@ test('file-to-article pipeline with mocked model preserves media and original; r
     assert.ok(article.original.includes(item.local));
     assert.ok(article.translation.includes(item.local));
   }
-  await assert.rejects(run(), /already exists/);
+  await assert.rejects(run(execute), /already exists/);
   // Literal public IP avoids DNS; all HTTP and model responses remain mocked.
   process.env['ARTICLE_SOURCE'] = 'https://8.8.8.8/article/';
   process.env['ARTICLE_SLUG'] = 'url-example';
-  await run();
+  await run(execute);
   const urlManifest = z
     .object({
       sourceUrl: z.string(),
