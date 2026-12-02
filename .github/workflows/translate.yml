@@ -78,16 +78,28 @@ jobs:
         run: npx prettier --write 'src/content/articles/*.json'
       - name: Validate proposed article in Actions
         run: npm run validate
+      - name: Select review PR paths
+        id: review-paths
+        shell: bash
+        run: |
+          # Only include media when Git knows files there; the directory may not exist.
+          media_files=$(git ls-files --cached --others --exclude-standard -- public/media/)
+          {
+            echo 'paths<<EOF'
+            echo 'src/content/articles/'
+            echo 'sources/'
+            if [[ -n "$media_files" ]]; then
+              echo 'public/media/'
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: Open review PR (never merge)
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ github.token }}
           branch: translation/${{ github.run_id }}
           base: main
-          add-paths: |
-            src/content/articles/
-            sources/
-            public/media/
+          add-paths: ${{ steps.review-paths.outputs.paths }}
           commit-message: 'content: prepare bilingual article for review'
           title: 'Review bilingual article (${{ github.run_id }})'
           body: |
