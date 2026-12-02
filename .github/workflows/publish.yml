@@ -1,0 +1,100 @@
+name: Publish existing article PR
+on:
+  workflow_call:
+    inputs:
+      pull_number:
+        required: true
+        type: string
+      expected_head:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: Existing content-only PR to validate, merge and deploy (no translation)
+        required: true
+        type: string
+      expected_head:
+        description: Full reviewed PR head SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: publish-article
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ inputs.pull_number }}
+      EXPECTED_HEAD: ${{ inputs.expected_head }}
+    steps:
+      - name: Verify same-repository content-only PR
+        id: candidate
+        shell: bash
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GH_REPO/pulls/$PR_NUMBER" > "$RUNNER_TEMP/article-pr.json"
+          jq -e --arg repo "$GH_REPO" --arg head "$EXPECTED_HEAD" '
+            .state == "open" and .draft == false and
+            .base.ref == "main" and .head.repo.full_name == $repo and
+            .head.sha == $head
+          ' "$RUNNER_TEMP/article-pr.json" > /dev/null
+          gh api --paginate --slurp "repos/$GH_REPO/pulls/$PR_NUMBER/files" > "$RUNNER_TEMP/article-files.json"
+          jq -e '
+            add | length > 0 and all(.[];
+              .status == "added" and
+              (.filename | test("^(src/content/articles/[a-z0-9-]+\\.json|sources/[a-z0-9-]+/.+|public/media/[a-z0-9-]+/.+)$"))
+            )
+          ' "$RUNNER_TEMP/article-files.json" > /dev/null
+          echo "base=$(jq -r .base.sha "$RUNNER_TEMP/article-pr.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ inputs.pull_number }}/merge
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify merge candidate parents
+        env:
+          EXPECTED_BASE: ${{ steps.candidate.outputs.base }}
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$EXPECTED_BASE"
+          test "$(git rev-parse HEAD^2)" = "$EXPECTED_HEAD"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Validate format, lint, types, protected content, tests and build
+        run: npm run validate
+      - name: Merge the validated head
+        id: merge
+        env:
+          EXPECTED_BASE: ${{ steps.candidate.outputs.base }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$EXPECTED_BASE"
+          gh api --method PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge" \
+            -f sha="$EXPECTED_HEAD" -f merge_method=squash > "$RUNNER_TEMP/article-merge.json"
+          jq -e '.merged == true' "$RUNNER_TEMP/article-merge.json" > /dev/null
+          sha=$(jq -r .sha "$RUNNER_TEMP/article-merge.json")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Merged PR #$PR_NUMBER at $sha; Pages runs next in this workflow." >> "$GITHUB_STEP_SUMMARY"
+  pages:
+    needs: merge
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.merge.outputs.sha }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

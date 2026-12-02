@@ -1,4 +1,4 @@
-name: Translate article to review PR
+name: Translate and publish article
 on:
   workflow_dispatch:
     inputs:
@@ -25,6 +25,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      pull_number: ${{ steps.article-pr.outputs.pull-request-number }}
+      expected_head: ${{ steps.article-pr.outputs.pull-request-head-sha }}
     steps:
       - name: Check required Codex provider configuration before fetching
         env:
@@ -93,21 +96,34 @@ jobs:
             fi
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
-      - name: Open review PR (never merge)
+      - name: Open validated article PR
+        id: article-pr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ github.token }}
           branch: translation/${{ github.run_id }}
           base: main
           add-paths: ${{ steps.review-paths.outputs.paths }}
-          commit-message: 'content: prepare bilingual article for review'
-          title: 'Review bilingual article (${{ github.run_id }})'
+          commit-message: 'content: publish bilingual article'
+          title: 'Publish bilingual article (${{ github.run_id }})'
           body: |
             Generated English original, Simplified Chinese translation and shared original media.
 
-            Review accuracy, terminology, attribution, publishing rights and the media manifest before merging. Code and media are not translated. External embedded players remain original source links and are listed in the manifest.
+            Code and media are not translated. External embedded players remain original source links and are listed in the manifest. Publication is automatic after validation; this PR preserves the source and change history for review.
 
             Validation (format, lint, types, tests, build) runs in this workflow before the PR is created:
             https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            PR events created with GITHUB_TOKEN do not start another workflow. The validation above covers the proposed files; a human merge to main starts Pages deployment. This workflow never merges or deploys.
+            The publish job validates the merge candidate, merges this exact PR head, then calls Site CI and Pages directly. It does not rely on GITHUB_TOKEN events starting another workflow.
+  publish:
+    needs: translate
+    if: needs.translate.outputs.pull_number != ''
+    uses: ./.github/workflows/publish.yml
+    with:
+      pull_number: ${{ needs.translate.outputs.pull_number }}
+      expected_head: ${{ needs.translate.outputs.expected_head }}
+    permissions:
+      contents: write
+      pull-requests: write
+      pages: write
+      id-token: write
