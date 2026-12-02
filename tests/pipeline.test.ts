@@ -128,7 +128,22 @@ test('file-to-article pipeline with mocked model preserves media and original; r
   t.mock.method(
     globalThis,
     'fetch',
-    async (_url: unknown, options: RequestInit) => {
+    async (url: unknown, options: RequestInit) => {
+      const address = String(url);
+      if (address.startsWith('https://8.8.8.8/')) {
+        if (address.endsWith('/image.png'))
+          return new Response(picture, {
+            headers: { 'content-type': 'image/png' },
+          });
+        if (address.endsWith('/clip.mp4'))
+          return new Response(video, {
+            headers: { 'content-type': 'video/mp4' },
+          });
+        return new Response(
+          '<article><h1>URL fixture</h1><p>A fictional URL article.</p><img src="image.png" alt="English"><video controls><source src="clip.mp4"></video><iframe src="https://example.com/player"></iframe></article>',
+          { headers: { 'content-type': 'text/html' } },
+        );
+      }
       assert.equal(typeof options.body, 'string');
       if (typeof options.body !== 'string')
         throw new Error('Expected JSON request');
@@ -196,4 +211,27 @@ test('file-to-article pipeline with mocked model preserves media and original; r
     assert.ok(article.translation.includes(item.local));
   }
   await assert.rejects(run(), /already exists/);
+  // Literal public IP avoids DNS; all HTTP and model responses remain mocked.
+  process.env['ARTICLE_SOURCE'] = 'https://8.8.8.8/article/';
+  process.env['ARTICLE_SLUG'] = 'url-example';
+  await run();
+  const urlManifest = z
+    .object({
+      sourceUrl: z.string(),
+      media: z.array(
+        z.object({ status: z.string(), local: z.string().nullable() }),
+      ),
+    })
+    .parse(
+      JSON.parse(await readFile('sources/url-example/manifest.json', 'utf8')),
+    );
+  assert.equal(urlManifest.sourceUrl, 'https://8.8.8.8/article/');
+  assert.equal(
+    urlManifest.media.filter((item) => item.status === 'downloaded').length,
+    2,
+  );
+  assert.equal(
+    urlManifest.media.filter((item) => item.status === 'external-embed').length,
+    1,
+  );
 });
