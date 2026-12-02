@@ -157,6 +157,31 @@ export async function archiveMedia(
   slug: string,
 ): Promise<{ original: string; media: Media[] }> {
   const tree = markdown.parse(source.markdown);
+  // CommonMark treats video/audio/iframe as inline HTML and splits opening/closing tags.
+  // Join their source spans before archiving, without touching examples inside code blocks.
+  visit(tree, 'paragraph', (paragraph) => {
+    for (let index = 0; index < paragraph.children.length; index++) {
+      const first = paragraph.children[index];
+      if (first?.type !== 'html') continue;
+      const tag = /^<(video|audio|iframe)\b/i.exec(first.value)?.[1];
+      if (!tag || first.value.includes(`</${tag}>`)) continue;
+      const endIndex = paragraph.children.findIndex(
+        (child, childIndex) =>
+          childIndex > index &&
+          child.type === 'html' &&
+          new RegExp(`</${tag}\\s*>`, 'i').test(child.value),
+      );
+      const last = paragraph.children[endIndex];
+      const start = first.position?.start.offset;
+      const end = last?.position?.end.offset;
+      if (endIndex < 0 || start === undefined || end === undefined)
+        throw new InputError('Media element is missing a closing tag.');
+      paragraph.children.splice(index, endIndex - index + 1, {
+        type: 'html',
+        value: source.markdown.slice(start, end),
+      });
+    }
+  });
   const media: Media[] = [];
   const cached = new Map<string, string>();
   let total = 0;
