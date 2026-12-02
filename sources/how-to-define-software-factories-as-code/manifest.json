@@ -1,0 +1,34 @@
+{
+  "sourceUrl": "https://x.com/i/article/2127818674778124288",
+  "author": "Zach Lloyd",
+  "imported": {
+    "original": "archive/How-to-define-software-factories-as-code.md",
+    "translation": "archive/How-to-define-software-factories-as-code.zh-CN.md",
+    "files": {
+      "archive/How-to-define-software-factories-as-code.zh-CN.md": "b7f59d4698fdcca55fbe2029299a0e24c1729bc755ed483f3ce450480c845fc8",
+      "archive/SOURCE.md": "8e0fd66d47933dec5fe3c4d0bab9874aa69b34300587946efeb9e85db554cb69",
+      "archive/How-to-define-software-factories-as-code.md": "8d32678ce5bc1e405963161742c73ef6ba623135e2ea2e1cebb33a57e268ca4d"
+    }
+  },
+  "media": [
+    {
+      "original": "images/01-factory-stages.jpg",
+      "local": "/articles/media/how-to-define-software-factories-as-code/6d0babe66e18483b.jpg",
+      "status": "downloaded",
+      "sha256": "6d0babe66e18483b1dedb6135b2f00672c6761ce76ddfc733bb2893f946f93bd"
+    },
+    {
+      "original": "images/02-live-blueprint.jpg",
+      "local": "/articles/media/how-to-define-software-factories-as-code/a254ee6325b902c7.jpg",
+      "status": "downloaded",
+      "sha256": "a254ee6325b902c75579fdc46f4e38a6e8b42c0992414611b4da5cb298a7727b"
+    },
+    {
+      "original": "images/cover.jpg",
+      "local": "/articles/media/how-to-define-software-factories-as-code/2d84541b0eb0e981.jpg",
+      "status": "downloaded",
+      "sha256": "2d84541b0eb0e9811489aaed6f7e5f655341ddcf1e64224251c15b60845af6d4"
+    }
+  ],
+  "note": "Copied existing English, Chinese and original media without translation or network fetching. archive/ Markdown files and SOURCE.md are byte-identical to the local archive. Published text only removes metadata frontmatter and maps local media references to shared project-site URLs. Original relative media paths are mapped above; media pixels/audio/video are unchanged."
+}
