@@ -1,0 +1,49 @@
+{
+  "sourceUrl": "https://x.com/addyosmani/status/2114604912520921136",
+  "model": "gpt-6-sol",
+  "media": [
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/cover-HVgF5M4bIAAvLxh.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/e3057b8b22fcecc602e8.jpg",
+      "status": "downloaded",
+      "sha256": "e3057b8b22fcecc602e83150765882380a2e4c415109498fffc68dfecf2d231b"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/01-HVf9yKZbwAAQXG9.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/05ae70bbb8b6c94667a0.jpg",
+      "status": "downloaded",
+      "sha256": "05ae70bbb8b6c94667a04f40b7d0511cbb9980289bbccceb2715ebbfcdabc421"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/02-HVf_nM4aIAAKyCq.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/5807d65e07a43daf598c.jpg",
+      "status": "downloaded",
+      "sha256": "5807d65e07a43daf598c7f15cf5c712f31dbe8507d00d974cc42cf448ccad825"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/03-HVf-M9yawAAIxYF.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/e5e9622cedfc4ea84c6f.jpg",
+      "status": "downloaded",
+      "sha256": "e5e9622cedfc4ea84c6f5944edd2b268b2622e56856e0c38ad2c4159e3eeb685"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/04-HVgAZymawAAx2IG.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/750e10c7c9b0c111036b.jpg",
+      "status": "downloaded",
+      "sha256": "750e10c7c9b0c111036bb008b273fc49e0a41bd99708b0629175b8b4868a9cbc"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/05-HVgAB3aaYAApPEZ.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/71077d95c8c9921c3aa9.jpg",
+      "status": "downloaded",
+      "sha256": "71077d95c8c9921c3aa93bb54054a7af77b17c2e028aa3e12b7314c5aa04884b"
+    },
+    {
+      "original": "inputs/how-the-claude-code-team-does-code-review/media/06-HVf_D--bcAAPXY-.jpg",
+      "local": "/articles/media/how-the-claude-code-team-does-code-review/9338963edd559c6ad8f5.jpg",
+      "status": "downloaded",
+      "sha256": "9338963edd559c6ad8f560dfa838ff5c40e503d3dade7ba992c1a4aa61c9ae58"
+    }
+  ],
+  "note": "Media pixels/audio/video are unchanged. Embedded players are source links; review external-embed entries. Review text-heavy images in their original language."
+}
