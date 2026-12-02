@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Read across languages. 中英文文章与原始媒体。"
+    />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <title>{title} · Articles</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      跳到正文
+    </a>
+    <header class="masthead">
+      <a class="wordmark" href={import.meta.env.BASE_URL}>
+        Articles<span>双语阅读札记</span>
+      </a>
+      <span class="edition">EN / 中文</span>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      Read across languages. <span>保留原文，也保留语境。</span>
+    </footer>
+  </body>
+</html>

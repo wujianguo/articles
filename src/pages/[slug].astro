@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { renderMarkdown } from '../lib/markdown';
+export async function getStaticPaths() {
+  return (await getCollection('articles')).map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+const { article } = Astro.props;
+const [translation, original] = await Promise.all([
+  renderMarkdown(article.data.translation),
+  renderMarkdown(article.data.original),
+]);
+---
+
+<Layout title={article.data.title}>
+  <header class="article-heading">
+    <p class="eyebrow">
+      READ IN PARALLEL ·{' '}
+      <time datetime={article.data.date}>{article.data.date}</time>
+    </p>
+    <h1>{article.data.title}</h1>
+    <p class="lead" lang="en">
+      {article.data.titleEn}
+    </p>
+    <a href={article.data.sourceUrl} rel="noopener noreferrer">
+      阅读原始来源 ↗
+    </a>
+  </header>
+  <div class="parallel">
+    <section aria-label="中文译文">
+      <h2 class="language-label">中文 / Translation</h2>
+      <article class="prose" set:html={translation} />
+    </section>
+    <section lang="en" aria-label="English original">
+      <h2 class="language-label">English / Original</h2>
+      <article class="prose" set:html={original} />
+    </section>
+  </div>
+</Layout>

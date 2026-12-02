@@ -1,0 +1,78 @@
+name: Translate article to review PR
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Public article URL or repository file under inputs/
+        required: true
+        type: string
+      slug:
+        description: Optional unique lowercase article slug (default is a source hash)
+        type: string
+      original_url:
+        description: Original article URL for a file input (optional)
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: translate-article
+  cancel-in-progress: false
+jobs:
+  translate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check required translation secret
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo '::error::Missing GitHub Actions secret: OPENAI_API_KEY. Configure it in Settings > Secrets and variables > Actions.'
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Extract, archive and translate
+        run: npm run translate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-4.1-mini' }}
+          ARTICLE_SOURCE: ${{ inputs.source }}
+          ARTICLE_SLUG: ${{ inputs.slug }}
+          ARTICLE_ORIGINAL_URL: ${{ inputs.original_url }}
+      - name: Format generated article metadata
+        run: npx prettier --write 'src/content/articles/*.json'
+      - name: Validate proposed article in Actions
+        run: npm run validate
+      - name: Open review PR (never merge)
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ github.token }}
+          branch: translation/${{ github.run_id }}
+          base: main
+          add-paths: |
+            src/content/articles/
+            sources/
+            public/media/
+          commit-message: 'content: prepare bilingual article for review'
+          title: 'Review bilingual article (${{ github.run_id }})'
+          body: |
+            Generated English original, Simplified Chinese translation and shared original media.
+
+            Review accuracy, terminology, attribution, publishing rights and the media manifest before merging. Code and media are not translated. External embedded players remain original source links and are listed in the manifest.
+
+            Validation (format, lint, types, tests, build) runs in this workflow before the PR is created:
+            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            PR events created with GITHUB_TOKEN do not start another workflow. The validation above covers the proposed files; a human merge to main starts Pages deployment. This workflow never merges or deploys.

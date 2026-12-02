@@ -1,0 +1,40 @@
+# Articles
+
+A small bilingual reading journal built with Astro 7 and TypeScript, scaffolded with the official `create-astro` minimal template. English and Simplified Chinese appear side by side on desktop and in sequence on mobile.
+
+Site: <https://wujianguo.github.io/articles/>. This is a public GitHub Pages project site; `astro.config.ts` sets `site` and `base: '/articles/'`.
+
+## Development and validation
+
+Use Node 24 and `npm ci`. `npm run dev` starts the development server. `npm run format` formats source files. `npm run lint`, `npm run check` and `npm test` are available individually. Do not use a local production build for acceptance: push and inspect **Site CI and Pages** in GitHub Actions. It runs formatting, ESLint (including no `any` and no type assertions), Astro/TypeScript checks, behavioral tests and the production build.
+
+There is deliberately no published sample article. Tests use fictional content in temporary directories. Existing translations are not imported.
+
+## Publish a translation for review
+
+1. A repository owner configures the Actions secret **OPENAI_API_KEY**. No other user-supplied secret is required. `GITHUB_TOKEN` is supplied by GitHub. Optionally set the repository variable `TRANSLATION_MODEL` (default `gpt-4.1-mini`). This implementation calls the OpenAI Chat Completions API with JSON output; the chosen model must support that API, JSON mode and `max_completion_tokens`.
+2. Open **Actions → Translate article to review PR → Run workflow**, on `main`. Supply a public article URL or a checked-in file such as `inputs/article.md`. An optional `slug` controls the article URL. For file input, `original_url` preserves the publisher URL; without it, the source links to the input file at the triggering commit.
+3. The action extracts the article, downloads direct images/audio/video, analyzes terminology, translates prose in batches, validates the site in Actions and opens a PR. Review the source, Chinese, attribution and media manifest, then merge manually when ready. The action never merges or deploys.
+4. A push/merge to `main` runs `.github/workflows/deploy.yml`, then deploys using Pages Actions (`build_type: workflow`). PR checks never deploy.
+
+The translation workflow `.github/workflows/translate.yml` fails explicitly when `OPENAI_API_KEY` is absent. Its check is independent of site CI and Pages. No secret should be placed in an input file, URL, article, environment file committed to Git, issue, PR body or log. Provider response bodies and arbitrary exception details are not logged.
+
+GitHub must allow Actions to create pull requests under **Settings → Actions → General → Workflow permissions**. The translation action uses the built-in token with contents/PR write permission. A PR opened by that token does not trigger another workflow; the translation action runs all validation before creating the PR and links to that run. A human merge triggers the deployment workflow normally.
+
+## Content contract
+
+`src/content/articles/<slug>.json` is the validated Astro content entry. `sources/<slug>/` contains the raw source, normalized English `original.md`, `translation.md`, `01-analysis.md`, `02-prompt.md` and `manifest.json`. `public/media/<slug>/` contains hash-named original media. Both languages reference the same `/articles/media/` files. Raw source is archived unchanged; normalized English may change Markdown delimiters and resolves links/media URLs. Code values remain unchanged and the translation replaces only prose text positions, never code, URLs or media. Rendered HTML is sanitized.
+
+Content conventions follow baoyu-translate 1.117.3, normal mode, technical audience and technical style: whole-document analysis, shared glossary, natural Chinese, factual fidelity, consistent terminology and rare necessary explanatory notes. Inline emphasis and link text are separate protected-boundary segments; review their fluency in context. `translation/glossary-en-zh.md` is the skill's built-in terminology table. This is a CI implementation of content conventions, not an interactive invocation of the skill. Media pixels/audio are not translated, transcribed, overlaid or re-encoded. Review text-heavy images in their original language.
+
+Supported files: Markdown (including GFM tables and YAML frontmatter), plain text and HTML. Local inputs and their media must reside inside `inputs/`; paths and symlinks cannot escape it. URL sources use static HTML extraction (an article/main element, or Mozilla Readability); JavaScript-only, authenticated or paywalled pages need an exported file. Raw HTML inside Markdown supports image/audio/video and external iframe sources; other raw HTML needs an HTML file input. HTML tables and code are preserved by Turndown's GFM conversion.
+
+Direct media fetch failures fail the job instead of silently omitting media. Embedded players such as YouTube are retained as source links and marked `external-embed` in the manifest; this action does not extract protected streams. Limits: 5 MiB source, 180,000 Markdown characters, 10,000 characters per prose segment, 100 direct media files, 40 MiB per file, 200 MiB total media. Split unusually large articles/blocks. Reusing an existing slug fails; no article is overwritten. Translation quality and access to the selected model still need a real run after the secret is configured.
+
+## Documentation used
+
+- [Astro GitHub Pages deployment](https://docs.astro.build/en/guides/deploy/github/)
+- [Astro content collections](https://docs.astro.build/en/guides/content-collections/)
+- [GitHub Pages REST configuration](https://docs.github.com/en/rest/pages/pages)
+- [Readability](https://github.com/mozilla/readability), [Turndown](https://github.com/mixmark-io/turndown), [remark](https://github.com/remarkjs/remark), [rehype-sanitize](https://github.com/rehypejs/rehype-sanitize)
+- [baoyu-translate](https://github.com/JimLiu/baoyu-skills/tree/main/skills/baoyu-translate)

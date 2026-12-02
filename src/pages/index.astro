@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+const articles = (await getCollection('articles')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+---
+
+<Layout title="双语阅读札记">
+  <section class="intro">
+    <p class="eyebrow">A READING JOURNAL</p>
+    <h1>
+      在两种语言之间，
+      <br />
+      <em>读得更深一点。</em>
+    </h1>
+    <p class="lead">
+      值得细读的文章，中文与英文并列。
+      <br />
+      图片、代码和声音，保留最初的样子。
+    </p>
+  </section>
+  <section aria-label="文章列表" class="index">
+    <div class="section-label">
+      <h2>文章 / Articles</h2>
+      <span>{String(articles.length).padStart(2, '0')}</span>
+    </div>
+    {articles.length === 0 ? (
+      <p class="empty">第一篇文章正在准备中。稍后回来，慢慢读。</p>
+    ) : (
+      articles.map((article, index) => (
+        <a
+          class="article-row"
+          href={`${import.meta.env.BASE_URL}${article.id}/`}
+        >
+          <span class="number">{String(index + 1).padStart(2, '0')}</span>
+          <div>
+            <h3>{article.data.title}</h3>
+            <p lang="en">{article.data.titleEn}</p>
+          </div>
+          <time datetime={article.data.date}>{article.data.date}</time>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))
+    )}
+  </section>
+</Layout>
