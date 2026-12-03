@@ -1,0 +1,121 @@
+{
+  "sourceUrl": "https://x.com/addyosmani/status/2128026328871952420",
+  "model": "gpt-6-sol",
+  "media": [
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/cover-HYghARTagAAW8ET.jpg",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/a8c0bdfc14dac8881422.jpg",
+      "status": "downloaded",
+      "sha256": "a8c0bdfc14dac8881422372e8fe136d7f9dce7c55eca2e0be1a8ca20ad0a8c02"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/01-HYgcqgoaQAA0CLq.jpg",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/6c87a84449aa6c8a3b13.jpg",
+      "status": "downloaded",
+      "sha256": "6c87a84449aa6c8a3b13ee1c143462cc73ed2a5a74c4c893e56c115a50ef4282"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/02-HYgdotjaQAEechp.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/c4177eebe7d178e8be3a.png",
+      "status": "downloaded",
+      "sha256": "c4177eebe7d178e8be3a8011a7077d323520a815ad6ffa2076e67abedb9739b6"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/03-HYgdzgya8AAhK0Q.jpg",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/38d003c88994a6290521.jpg",
+      "status": "downloaded",
+      "sha256": "38d003c88994a6290521900138092768be4a2b8f6b856cdb232d002286315b91"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/04-HYgUsgEaQAAgtL7.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/cfe8614e4de7302fc363.png",
+      "status": "downloaded",
+      "sha256": "cfe8614e4de7302fc363c17d9738b206cdbbeeea2415e6c70bff75cbc7633314"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/05-HYgd-VRaEAAQml3.jpg",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/262debfb4da5058cd0b5.jpg",
+      "status": "downloaded",
+      "sha256": "262debfb4da5058cd0b5eec8d3f7eb8ede99acd9868dfda473e4c5107b30c421"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/06-HYgU7EvaIAAYfgh.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/fc41222a0a02ad50cb3b.png",
+      "status": "downloaded",
+      "sha256": "fc41222a0a02ad50cb3bce641fe476a7c61e3989189766276e90b4eb7551dafb"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/07-HYgVFTkbcAAIiaT.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/cf315f2c3faa82634ff1.png",
+      "status": "downloaded",
+      "sha256": "cf315f2c3faa82634ff1f59aaf1654c3bea8bb54ee27fd829c6175a9eaf4946b"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/08-HYgeGXTbwAAgG4O.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/a519dfa22ec5a34227b9.png",
+      "status": "downloaded",
+      "sha256": "a519dfa22ec5a34227b93e773050deda812fe1bf2237aa3219409aabe5fd4a93"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/09-HYgeNnnaoAAOJR4.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/55bca257ef09e9054a5a.png",
+      "status": "downloaded",
+      "sha256": "55bca257ef09e9054a5a8376654ddf66796f09009826986bb258afe4f7a0fa4a"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/10-HYgVLenaUAATz-A.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/1957feab18df1aeea67d.png",
+      "status": "downloaded",
+      "sha256": "1957feab18df1aeea67d8fe84b6da8589581bc0d4e9967132a99e8b97db1d777"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/11-HYgeaPLbMAATQGc.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/a2b82b1d455afe848c0e.png",
+      "status": "downloaded",
+      "sha256": "a2b82b1d455afe848c0e4fe5a366c4c9e19e7b10dd5cfd86441e3bf881eb58ae"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/12-HYgekgkbEAASg2b.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/0b1d01f46bac6071e901.png",
+      "status": "downloaded",
+      "sha256": "0b1d01f46bac6071e90146b724e78a1e4f866a42765f0aa36bf7572df4c31a3f"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/13-HYgVTVxa8AAW9nq.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/84f39765af8bcfa760f8.png",
+      "status": "downloaded",
+      "sha256": "84f39765af8bcfa760f8b428bb8cb8379c1c559169ce709890dcd2bdf5a12577"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/14-HYgez_Vb0AA1EQu.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/b1ce048c09cf9e3de44f.png",
+      "status": "downloaded",
+      "sha256": "b1ce048c09cf9e3de44f658b97638eccdea99fa181550c8e2a55668b03f47d54"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/15-HYgVZINagAAUlFb.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/07a692cc5697aede11c8.png",
+      "status": "downloaded",
+      "sha256": "07a692cc5697aede11c8c84e4b65d01ac36657dd251bf18ca80d34104bc3d81d"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/16-HYgfJm-awAAWY1W.jpg",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/93f41c345ed454df5bde.jpg",
+      "status": "downloaded",
+      "sha256": "93f41c345ed454df5bde50aba59c2934c7810a7c8e4e71aab06fc49586f346d4"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/17-HYgbRZJbcAA0XrI.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/415c7d931f4d89ef83a9.png",
+      "status": "downloaded",
+      "sha256": "415c7d931f4d89ef83a9593953bd3fc21f3d737c02836a031ec495e264d21a26"
+    },
+    {
+      "original": "inputs/your-ambition-is-your-agents-bottleneck/media/18-HYg8-c4bcAAYTQJ.png",
+      "local": "/articles/media/your-ambition-is-your-agents-bottleneck/5797f62278088ec99542.png",
+      "status": "downloaded",
+      "sha256": "5797f62278088ec995420607501cda61e6f789550e918283ed2a332218160371"
+    }
+  ],
+  "note": "Media pixels/audio/video are unchanged. Embedded players are source links; review external-embed entries. Review text-heavy images in their original language."
+}
