@@ -9,6 +9,7 @@ export default tseslint.config(
       '.astro/**',
       'node_modules/**',
       'sources/**',
+      'implement-result/**',
       '.agents/skills/baoyu-translate/**',
     ],
   },

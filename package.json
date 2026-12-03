@@ -16,6 +16,10 @@
     "check": "astro check && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "translate:codex": "tsx scripts/cli.ts",
+    "issues:triage": "tsx scripts/issue-cli.ts triage",
+    "issues:implement": "tsx scripts/issue-cli.ts implement",
+    "issues:report": "tsx scripts/issue-cli.ts report",
+    "issues:note-pr": "tsx scripts/issue-cli.ts note-pr",
     "validate": "npm run format:check && npm run lint && npm run check && npm test && npm run build"
   },
   "dependencies": {
