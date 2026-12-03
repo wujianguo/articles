@@ -23,6 +23,20 @@ GitHub must allow Actions to create pull requests under **Settings → Actions �
 
 For an already-translated content-only PR, run **Publish existing article PR** on `main` with `pull_number` and its full `expected_head` SHA. This uses the same validation/merge/deployment path without calling Codex. No additional secret or variable is needed.
 
+## Repository issues
+
+File a GitHub Issue for a bug or a change to this repository. Publishing an article does not use Issues. Article translation and publication stay on **Translate and publish article**, **Publish existing article PR**, and **Site CI and Pages**.
+
+Issue comments are in Chinese. The repository owner is 吴建国. This is a public repository: the triage run only adds labels and comments. It never changes code and never adds the `implement` label.
+
+1. Open or reopen an Issue. **Triage issue** reads the title and body, creates any missing labels (`triage`, `bug`, `enhancement`, `documentation`, `question`, `needs-info`, `implement`), classifies the Issue, and comments. You can also run **Triage issue** manually once so the labels exist before the first Issue. Existing labels are left unchanged.
+2. A question, or an Issue that does not yet say what should change, stops after that comment. The comment has no implementation plan.
+3. An actionable bug, optimization/enhancement, or documentation Issue gets a short plan in the comment: what would change, and the main risks. After you agree, add the `implement` label. Adding a label needs permission to edit labels. Triage uses the built-in `GITHUB_TOKEN`, which does not start another workflow; do not add a personal access token to chain triage into implementation.
+4. **Implement approved issue** starts only when a person adds `implement`. It checks the existing Actions secrets `CODEX_PROVIDER_API_KEY` and `CODEX_PROVIDER_BASE_URL` before checkout, installs the official Codex CLI with `npm install --global @openai/codex`, and uses the optional variable `TRANSLATION_MODEL` (default `gpt-6-sol`). It makes a focused change, runs `npm run validate` (format, lint, types, tests, build), and opens a draft pull request linked with `Fixes #N`. It does not merge. If the change or validation fails, it comments on the Issue and stops. It does not retry until a person removes `implement` and adds it again.
+5. Review that draft pull request and merge it yourself. A pull request opened with `GITHUB_TOKEN` does not start Site CI. The validate step inside the implementation workflow is the check for that run.
+
+Issue text is untrusted data. Implementation follows the plan from the classifier, does not rewrite published articles (`src/content/articles/`, `sources/`, `public/media/`), and does not edit workflow files unless the Issue title clearly names one. Do not put secrets in an Issue. Dependency updates stay on Dependabot pull requests: Dependabot checks npm dependencies at `/` and GitHub Actions at `/` every week.
+
 ## Content contract
 
 `src/content/articles/<slug>.json` is the validated Astro content entry. `sources/<slug>/` contains the raw source, normalized English `original.md`, `translation.md`, `01-analysis.md`, `02-prompt.md`, optional skill `chunks/` artifacts and `manifest.json`. `public/media/<slug>/` contains hash-named original media. Both languages reference the same `/articles/media/` files. Raw source is archived unchanged; normalized English may change Markdown delimiters and resolves links/media URLs. After Codex produces the Chinese Markdown, deterministic validation rejects changes to code, link destinations, images and raw HTML media before creating the content entry. Rendered HTML is sanitized.
@@ -53,5 +67,7 @@ Direct media fetch failures fail the job instead of silently omitting media. Emb
 - [Codex configuration reference](https://developers.openai.com/codex/config-reference), [official configuration schema](https://github.com/openai/codex/blob/main/codex-rs/core/config.schema.json), [noninteractive execution](https://developers.openai.com/codex/noninteractive)
 
 - [GitHub workflow triggers and GITHUB_TOKEN exceptions](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow)
+- [Issues events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#issues)
+- [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
 - [Reusable workflows and token permissions](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
 - [Pull request merge API and head SHA condition](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)

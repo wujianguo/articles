@@ -27,3 +27,4 @@ pnpm-debug.log*
 codex-prompt*.md
 codex-run*.jsonl
 translation-diagnostics/
+implement-result/

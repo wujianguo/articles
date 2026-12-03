@@ -1,0 +1,139 @@
+name: Implement approved issue
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  group: implement-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  implement:
+    if: github.event.label.name == 'implement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      # GITHUB_TOKEN cannot start this workflow. Triage must not add `implement`,
+      # and this job must not use a personal access token to chain the two workflows.
+      - name: Check required Codex provider configuration before fetching
+        env:
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          const missing = ['CODEX_PROVIDER_API_KEY', 'CODEX_PROVIDER_BASE_URL'].filter(name => !process.env[name]?.trim());
+          if (missing.length) {
+            console.error(`::error::Missing GitHub Actions configuration: ${missing.join(', ')}. Configure these names in Settings > Secrets and variables > Actions.`);
+            process.exit(1);
+          }
+          NODE
+      - uses: actions/checkout@v7
+        id: checkout
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - id: dependencies
+        run: npm ci
+      - name: Install official Codex CLI
+        run: |
+          npm install --global @openai/codex
+          codex --version
+      - name: Implement the approved issue
+        id: implement
+        env:
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-sol' }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: npm run issues:implement
+      - name: Comment when implementation is out of scope
+        if: steps.implement.outputs.stopped == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
+        run: npm run issues:report
+      - name: Validate proposed change
+        if: steps.implement.outcome == 'success' && steps.implement.outputs.stopped != 'true'
+        run: |
+          mkdir -p implement-result
+          set +e
+          npm run validate > implement-result/validate.log 2>&1
+          code=$?
+          set -e
+          if [[ "$code" -ne 0 ]]; then
+            exit "$code"
+          fi
+          rm -f implement-result/validate.log
+      - name: Open draft pull request
+        id: pr
+        if: steps.implement.outcome == 'success' && steps.implement.outputs.stopped != 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ github.token }}
+          branch: implement/${{ github.event.issue.number }}-${{ github.run_id }}
+          base: main
+          draft: true
+          add-paths: ${{ steps.implement.outputs.paths }}
+          commit-message: ${{ steps.implement.outputs.commit_message }}
+          title: ${{ steps.implement.outputs.pr_title }}
+          body: |
+            Fixes #${{ github.event.issue.number }}
+
+            这是根据已同意的计划生成的草稿，需要人工审查后合并。本工作流不会合并，验证失败也不会自动重试。
+
+            `npm run validate`（格式、lint、类型、测试、构建）已在打开此 PR 之前通过：
+            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            用 GITHUB_TOKEN 打开的 PR 不会再触发 Site CI。上面的验证就是这次实现的检查。文章翻译与发布仍由 Translate and publish、Publish existing article PR、Site CI and Pages 处理。
+      - name: Comment with the draft pull request
+        if: steps.pr.outcome == 'success' && steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: npm run issues:note-pr
+      - name: Comment when setup fails
+        if: failure() && steps.checkout.outcome == 'success' && steps.dependencies.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const number = process.env.ISSUE_NUMBER ?? '';
+          if (!/^[1-9][0-9]*$/.test(number)) process.exit(1);
+          writeFileSync(`${process.env.RUNNER_TEMP}/setup-comment.md`, [
+            '## 实现没有开始',
+            '',
+            '依赖安装失败，没有修改代码，也没有打开 Pull Request。不会自动重试。',
+            '',
+          ].join('\n'));
+          const result = spawnSync('gh', ['issue', 'comment', number, '--body-file', `${process.env.RUNNER_TEMP}/setup-comment.md`], { stdio: 'inherit' });
+          process.exit(result.status === 0 ? 0 : 1);
+          NODE
+      - name: Comment when implementation fails
+        if: failure() && steps.dependencies.outcome == 'success' && steps.implement.outputs.stopped != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          CODEX_PROVIDER_API_KEY: ${{ secrets.CODEX_PROVIDER_API_KEY }}
+          CODEX_PROVIDER_BASE_URL: ${{ secrets.CODEX_PROVIDER_BASE_URL }}
+        run: npm run issues:report
