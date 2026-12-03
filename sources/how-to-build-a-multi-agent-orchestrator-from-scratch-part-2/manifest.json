@@ -1,0 +1,49 @@
+{
+  "sourceUrl": "https://x.com/ErwinWu000/status/2128133510900883789",
+  "model": "gpt-6-sol",
+  "media": [
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/cover-HYd0LYgbsAAJxlu.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/7de0ac5ed1e3f7897849.jpg",
+      "status": "downloaded",
+      "sha256": "7de0ac5ed1e3f7897849ff0876604bcceb93dd873d900d1a67b838346644d58b"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/03-HYd0T4TaAAA2-A8.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/43f752e5cf7c8c69e873.jpg",
+      "status": "downloaded",
+      "sha256": "43f752e5cf7c8c69e8736d28616c9c00b3e92472eb3ab17cfe939440bc0222d8"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/02-HYd0dlBbYAA5gTn.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/b90e2caab47e288d74f6.jpg",
+      "status": "downloaded",
+      "sha256": "b90e2caab47e288d74f6572472e7b114196c2370a1a3ddb768dedbfa121015f3"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/06-HYd0qLqbAAAAyGL.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/4b99bb76d0ee6d9bd567.jpg",
+      "status": "downloaded",
+      "sha256": "4b99bb76d0ee6d9bd567e31debf3892342d8dbde2d62e82dd5643a2d12b12935"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/04-HYd_EuibgAAAGh7.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/4cc7f54990af04e122f4.jpg",
+      "status": "downloaded",
+      "sha256": "4cc7f54990af04e122f4c050181d80f599a7cd51f8ce456d580b847b001105ac"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/01-HYd1TVGb0AAGHAK.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/c7a9822de920348dd1a8.jpg",
+      "status": "downloaded",
+      "sha256": "c7a9822de920348dd1a8b1ac6c618df975a82a00b37e7d62bc3c9b8bebf271df"
+    },
+    {
+      "original": "inputs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/media/05-HYd5c7KaIAAklC3.jpg",
+      "local": "/articles/media/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/93e7f32590c56952a609.jpg",
+      "status": "downloaded",
+      "sha256": "93e7f32590c56952a6098235873cefb14092f3d1f108e21f9fa80229e25902d6"
+    }
+  ],
+  "note": "Media pixels/audio/video are unchanged. Embedded players are source links; review external-embed entries. Review text-heavy images in their original language."
+}
