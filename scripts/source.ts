@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import Turndown from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { visit } from 'unist-util-visit';
+import { isMap, parseDocument } from 'yaml';
 import type { Root, RootContent } from 'mdast';
 import { markdown } from './markdown';
 import { download } from './network';
@@ -129,10 +130,26 @@ export async function loadSource(
     ? htmlToMarkdown(raw, base)
     : {
         markdown: raw,
-        title: /^#\s+(.+)$/m.exec(raw)?.[1] ?? 'Untitled article',
+        title: markdownTitle(raw),
       };
   if (!parsed.markdown.trim()) throw new InputError('Source article is empty.');
   return { raw, base, format, sourceUrl, ...parsed };
+}
+
+function markdownTitle(raw: string): string {
+  const frontmatter = markdown.parse(raw).children[0];
+  if (frontmatter?.type === 'yaml') {
+    const document = parseDocument(frontmatter.value);
+    if (document.errors.length === 0 && isMap(document.contents)) {
+      const title: unknown = document.get('title');
+      if (typeof title === 'string' && title.trim()) return title.trim();
+    }
+  }
+  const body =
+    frontmatter?.type === 'yaml'
+      ? raw.slice(frontmatter.position?.end.offset ?? 0)
+      : raw;
+  return /^#\s+(.+)$/m.exec(body)?.[1] ?? 'Untitled article';
 }
 
 const extensions: Record<string, string> = {
