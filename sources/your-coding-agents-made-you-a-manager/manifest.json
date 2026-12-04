@@ -1,0 +1,19 @@
+{
+  "sourceUrl": "https://x.com/addyosmani/status/2119332146485891501",
+  "model": "gpt-6-sol",
+  "media": [
+    {
+      "original": "inputs/your-coding-agents-made-you-a-manager/media/cover-HWfhdJTasAAa-X_.jpg",
+      "local": "/articles/media/your-coding-agents-made-you-a-manager/bbdf10d36fa542c3c9f5.jpg",
+      "status": "downloaded",
+      "sha256": "bbdf10d36fa542c3c9f550ca399aeb5021e64370c09016b3f46fd65c65ec4ab5"
+    },
+    {
+      "original": "inputs/your-coding-agents-made-you-a-manager/media/01-HWfkvYrbgAARn-i.png",
+      "local": "/articles/media/your-coding-agents-made-you-a-manager/4489eeaf2fbc44aef242.png",
+      "status": "downloaded",
+      "sha256": "4489eeaf2fbc44aef242e3c1852e2849232dccdda96232b1ade34e0061c42134"
+    }
+  ],
+  "note": "Media pixels/audio/video are unchanged. Embedded players are source links; review external-embed entries. Review text-heavy images in their original language."
+}
