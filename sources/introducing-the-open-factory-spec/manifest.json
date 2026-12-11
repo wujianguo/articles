@@ -1,0 +1,25 @@
+{
+  "sourceUrl": "https://x.com/warpdotdev/status/2131089309084029166",
+  "model": "gpt-6-sol",
+  "media": [
+    {
+      "original": "inputs/introducing-the-open-factory-spec/media/cover-HZMfJgOW8AAAuoR.jpg",
+      "local": "/articles/media/introducing-the-open-factory-spec/930fab00b325e789d664.jpg",
+      "status": "downloaded",
+      "sha256": "930fab00b325e789d66479aca991e371332dbd299d4df94b792e243527cd49be"
+    },
+    {
+      "original": "inputs/introducing-the-open-factory-spec/media/01-HZMlR8zXMAIkIqi.jpg",
+      "local": "/articles/media/introducing-the-open-factory-spec/7381657c5adf43d5da07.jpg",
+      "status": "downloaded",
+      "sha256": "7381657c5adf43d5da0735f48953d3761f61d62c6bbe7f4f139e1c2c44dd19de"
+    },
+    {
+      "original": "inputs/introducing-the-open-factory-spec/media/02-HZNa2OBWUA8i-lT.png",
+      "local": "/articles/media/introducing-the-open-factory-spec/a025f37e1446dab5ac4a.png",
+      "status": "downloaded",
+      "sha256": "a025f37e1446dab5ac4a76eb9f857e3be5ba64aa5602eacce3c7decb87b925e9"
+    }
+  ],
+  "note": "Media pixels/audio/video are unchanged. Embedded players are source links; review external-embed entries. Review text-heavy images in their original language."
+}
